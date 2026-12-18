@@ -1,0 +1,194 @@
+package itsincom.matt.persistence.service;
+
+import itsincom.matt.persistence.entity.Service;
+import itsincom.matt.persistence.entity.Vehicle;
+import itsincom.matt.persistence.repository.ServiceRepository;
+import itsincom.matt.persistence.repository.VehicleRepository;
+import itsincom.matt.persistence.service.model.Result;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@ApplicationScoped
+public class ServiceService {
+
+    private final ServiceRepository serviceRepository;
+
+    private final VehicleRepository vehicleRepository;
+
+    private final List<String> statuses;
+
+    public ServiceService(
+            ServiceRepository serviceRepository,
+            VehicleRepository vehicleRepository
+    ) {
+        this.serviceRepository = serviceRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.statuses = new ArrayList<>(List.of(
+                "ARRIVED",
+                "ACCEPTED",
+                "INSPECTED",
+                "IN_PROGRESS",
+                "READY",
+                "DELIVERED"
+        ));
+    }
+
+    public List<Service> findAll() { return serviceRepository.listAll(); }
+
+    public Service getById(int id) { return serviceRepository.findById(id); }
+
+    @Transactional
+    public Result create(
+            int vehicleId,
+            OffsetDateTime arrivalAt
+    ) {
+        if (arrivalAt == null) {
+            return Result.error("Arrival date required");
+        }
+
+        Optional<Vehicle> optionalVehicle = vehicleRepository.findByIdOptional(vehicleId);
+
+        if (optionalVehicle.isEmpty()) {
+            return Result.error("No vehicle found");
+        }
+
+        Vehicle vehicle = optionalVehicle.get();
+
+        Service service = new Service();
+
+        service.setVehicle(vehicle);
+        service.setStatus(statuses.getFirst());
+        service.setArrivalAt(arrivalAt);
+        service.setStartedAt(null);
+        service.setFinishedAt(null);
+        service.setDeliveredAt(null);
+
+        serviceRepository.persist(service);
+        return Result.successWithObject(service);
+    }
+
+    @Transactional
+    public Result update(
+            int serviceIdToUpdate,
+            int vehicleId,
+            String status,
+            OffsetDateTime arrivalAt,
+            OffsetDateTime startedAt,
+            OffsetDateTime finishedAt,
+            OffsetDateTime deliveredAt
+    ) {
+        if (!statuses.contains(status)) {
+            return Result.error("Invalid status");
+        }
+        if (deliveredAt != null) {
+            if (finishedAt == null || deliveredAt.isBefore(finishedAt)) {
+                return Result.error("Invalid delivery date");
+            }
+        }
+        if (finishedAt != null) {
+            if (startedAt == null || finishedAt.isBefore(startedAt)) {
+                return Result.error("Invalid finish date");
+            }
+        }
+        if (startedAt != null) {
+            if (arrivalAt == null || startedAt.isBefore(arrivalAt)) {
+                return Result.error("Invalid start date");
+            }
+        }
+        if (arrivalAt == null) {
+            return Result.error("Invalid arrival date");
+        }
+
+        Optional<Service> optionalService = serviceRepository.findByIdOptional(serviceIdToUpdate);
+        if (optionalService.isEmpty()) {
+            return Result.error("No service found");
+        }
+
+        Optional<Vehicle> optionalVehicle = vehicleRepository.findByIdOptional(vehicleId);
+        if (optionalVehicle.isEmpty()) {
+            return Result.error("No vehicle found");
+        }
+
+        Service serviceToUpdate = optionalService.get();
+        Vehicle vehicle = optionalVehicle.get();
+
+        serviceToUpdate.setVehicle(vehicle);
+        serviceToUpdate.setStatus(status);
+        serviceToUpdate.setArrivalAt(arrivalAt);
+        serviceToUpdate.setStartedAt(startedAt);
+        serviceToUpdate.setFinishedAt(finishedAt);
+        serviceToUpdate.setDeliveredAt(deliveredAt);
+
+        return Result.successWithObject(serviceToUpdate);
+    }
+
+    @Transactional
+    private Result progressStatus(
+            int id,
+            OffsetDateTime statusUpdateAt // (should be optional/not always required)
+    ) {
+        Optional<Service> optionalService = serviceRepository.findByIdOptional(id);
+
+        if (optionalService.isEmpty()) {
+            return Result.error("No service found");
+        }
+
+        Service serviceToUpdate = optionalService.get();
+
+        String currentStatus = serviceToUpdate.getStatus();
+        int currentStatusIndex = statuses.indexOf(currentStatus);
+
+        String nextStatus = null;
+        if (
+                currentStatusIndex != -1 &&
+                currentStatusIndex + 1 < statuses.size()
+        ) { nextStatus = statuses.get(currentStatusIndex + 1); }
+
+        switch (nextStatus) {
+            // not ARRIVED, only in create(...)
+            case "ACCEPTED":
+                serviceToUpdate.setStatus(nextStatus);
+                break;
+            case "INSPECTED":
+                serviceToUpdate.setStatus(nextStatus);
+                break;
+            case "IN_PROGRESS":
+                serviceToUpdate.setStatus(nextStatus);
+                serviceToUpdate.setStartedAt(statusUpdateAt);
+                break;
+            case "READY":
+                serviceToUpdate.setStatus(nextStatus);
+                serviceToUpdate.setFinishedAt(statusUpdateAt);
+                break;
+            case "DELIVERED":
+                serviceToUpdate.setStatus(nextStatus);
+                serviceToUpdate.setDeliveredAt(statusUpdateAt);
+                break;
+            case null, default:
+                break;
+        }
+
+        return Result.successWithObject(serviceToUpdate);
+    }
+
+    public List<Service> findByVehicleId(int vehicleId) {
+        return serviceRepository.findByVehicleId(vehicleId);
+    }
+
+    public List<Service> findActiveNow() {
+        return serviceRepository.findActiveNow();
+    }
+
+    public List<Service> findActiveAt(OffsetDateTime date) {
+        if (date == null) {
+            return new ArrayList<>();
+        }
+
+        return serviceRepository.findActiveAt(date);
+    }
+}
