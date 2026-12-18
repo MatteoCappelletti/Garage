@@ -18,7 +18,7 @@ public class VehicleRepository implements PanacheRepositoryBase<Vehicle, Integer
     }
 
     public Vehicle getByPlate(String plate) {
-        String query = "SELECT v FROM Vehicle v WHERE v.plate = :plate";
+        String query = "SELECT v FROM Vehicle v WHERE v.licensePlate = :plate";
         return find(query, Map.of(
                 "plate", plate
         )).singleResult();
