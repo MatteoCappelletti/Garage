@@ -3,8 +3,7 @@ package itsincom.matt.persistence.repository;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import itsincom.matt.persistence.entity.Service;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.time.LocalDate;
-import java.time.LocalTime;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -13,7 +12,7 @@ import java.util.Map;
 @ApplicationScoped
 public class ServiceRepository implements PanacheRepositoryBase<Service, Integer> {
 
-    public List<Service> getByVehicleId(int vehicleId) {
+    public List<Service> findByVehicleId(int vehicleId) {
         String query = "SELECT s FROM Service s WHERE s.vehicle.id = :vehicleId";
         return find(query, Map.of(
                 "vehicleId", vehicleId
@@ -32,7 +31,7 @@ public class ServiceRepository implements PanacheRepositoryBase<Service, Integer
         )).list();
     }
 
-    public List<Service> findActiveAtDate(OffsetDateTime date) {
+    public List<Service> findActiveAt(OffsetDateTime date) {
         String query = """
                     SELECT s FROM Service s
                     WHERE s.arrivalAt <:date
