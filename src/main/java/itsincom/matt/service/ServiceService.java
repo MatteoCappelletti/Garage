@@ -1,10 +1,10 @@
-package itsincom.matt.persistence.service;
+package itsincom.matt.service;
 
 import itsincom.matt.persistence.entity.Service;
 import itsincom.matt.persistence.entity.Vehicle;
 import itsincom.matt.persistence.repository.ServiceRepository;
 import itsincom.matt.persistence.repository.VehicleRepository;
-import itsincom.matt.persistence.service.model.Result;
+import itsincom.matt.service.model.Result;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 

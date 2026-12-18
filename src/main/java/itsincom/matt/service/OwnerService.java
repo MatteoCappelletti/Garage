@@ -1,8 +1,8 @@
-package itsincom.matt.persistence.service;
+package itsincom.matt.service;
 
 import itsincom.matt.persistence.entity.Owner;
 import itsincom.matt.persistence.repository.OwnerRepository;
-import itsincom.matt.persistence.service.model.Result;
+import itsincom.matt.service.model.Result;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 

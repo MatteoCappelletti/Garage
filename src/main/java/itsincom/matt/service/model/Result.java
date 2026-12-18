@@ -1,4 +1,4 @@
-package itsincom.matt.persistence.service.model;
+package itsincom.matt.service.model;
 
 import lombok.Getter;
 

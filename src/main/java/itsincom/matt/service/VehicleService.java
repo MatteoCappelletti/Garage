@@ -1,4 +1,4 @@
-package itsincom.matt.persistence.service;
+package itsincom.matt.service;
 
 import itsincom.matt.persistence.entity.Vehicle;
 import itsincom.matt.persistence.repository.VehicleRepository;
