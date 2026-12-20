@@ -4,6 +4,7 @@ import itsincom.matt.persistence.entity.Owner;
 import itsincom.matt.service.OwnerService;
 import itsincom.matt.web.mapper.OwnerMapper;
 import itsincom.matt.web.model.OwnerDTO;
+import itsincom.matt.web.model.OwnerListDTO;
 import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
 import jakarta.ws.rs.GET;
@@ -12,6 +13,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Path("/owner")
@@ -27,6 +30,20 @@ public class OwnerResource {
     }
 
     // GET /owner
+    @GET
+    @Path("")
+    @Produces(MediaType.APPLICATION_JSON)
+    @PermitAll
+    public OwnerListDTO getOwners() {
+        List<OwnerDTO> ownerDTOList = new ArrayList<>();
+        List<Owner> owners = ownerService.findAll();
+
+        for (Owner owner : owners) {
+            ownerDTOList.add(ownerMapper.toDTO(owner));
+        }
+
+        return new OwnerListDTO(ownerDTOList);
+    }
 
     // GET /owner/{id}
     @GET
