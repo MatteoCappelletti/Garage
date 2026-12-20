@@ -49,7 +49,8 @@ public class OwnerService {
         owner.setLastName(lastName);
 
         ownerRepository.persist(owner);
-        return Result.successWithObject(owner);
+
+        return Result.successWithId(owner.getId());
     }
 
     @Transactional
@@ -80,6 +81,6 @@ public class OwnerService {
         owner.setFirstName(firstName);
         owner.setLastName(lastName);
 
-        return Result.successWithObject(owner);
+        return Result.successWithId(owner.getId());
     }
 }

@@ -69,7 +69,8 @@ public class ServiceService {
         service.setDeliveredAt(null);
 
         serviceRepository.persist(service);
-        return Result.successWithObject(service);
+
+        return Result.successWithId(service.getId());
     }
 
     @Transactional
@@ -124,7 +125,7 @@ public class ServiceService {
         serviceToUpdate.setFinishedAt(finishedAt);
         serviceToUpdate.setDeliveredAt(deliveredAt);
 
-        return Result.successWithObject(serviceToUpdate);
+        return Result.successWithId(serviceToUpdate.getId());
     }
 
     @Transactional
@@ -173,7 +174,7 @@ public class ServiceService {
                 break;
         }
 
-        return Result.successWithObject(serviceToUpdate);
+        return Result.successWithId(serviceToUpdate.getId());
     }
 
     public List<Service> findByVehicleId(int vehicleId) {

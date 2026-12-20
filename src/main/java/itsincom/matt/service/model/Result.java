@@ -9,12 +9,12 @@ public class Result {
 
     private final String errorMessage;
 
-    private final Object object;
+    private final Integer id;
 
-    private Result (boolean ok, String errorMessage, Object object) {
+    private Result (boolean ok, String errorMessage, Integer id) {
         this.ok = ok;
         this.errorMessage = errorMessage;
-        this.object = object;
+        this.id = id;
     }
 
     public static Result success() {
@@ -25,5 +25,7 @@ public class Result {
         return new Result(false, message, null);
     }
 
-    public static Result successWithObject(Object obj) { return new Result(true, null, obj); }
+    public static Result successWithId(int id) {
+        return new Result(true, null, id);
+    }
 }
