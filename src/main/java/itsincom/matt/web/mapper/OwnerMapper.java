@@ -15,6 +15,7 @@ public class OwnerMapper {
         OwnerDTO ownerDTO = new OwnerDTO();
 
         ownerDTO.setId(owner.getId());
+        ownerDTO.setTaxCode(owner.getTaxCode());
         ownerDTO.setFirstName(owner.getFirstName());
         ownerDTO.setLastName(owner.getLastName());
 
