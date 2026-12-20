@@ -40,7 +40,7 @@ public class ServiceService {
 
     public List<Service> findAll() { return serviceRepository.listAll(); }
 
-    public Service getById(int id) { return serviceRepository.findById(id); }
+    public Optional<Service> findById(int id) { return serviceRepository.findByIdOptional(id); }
 
     @Transactional
     public Result create(

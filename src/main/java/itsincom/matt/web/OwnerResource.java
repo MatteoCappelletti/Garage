@@ -1,7 +1,7 @@
 package itsincom.matt.web;
 
 import itsincom.matt.persistence.entity.Owner;
-import itsincom.matt.persistence.repository.OwnerRepository;
+import itsincom.matt.service.OwnerService;
 import itsincom.matt.web.mapper.OwnerMapper;
 import itsincom.matt.web.model.OwnerDTO;
 import jakarta.annotation.security.DenyAll;
@@ -18,11 +18,11 @@ import java.util.Optional;
 @DenyAll
 public class OwnerResource {
 
-    private final OwnerRepository ownerRepository;
+    private final OwnerService ownerService;
     private final OwnerMapper ownerMapper;
 
-    public OwnerResource(OwnerRepository ownerRepository, OwnerMapper ownerMapper) {
-        this.ownerRepository = ownerRepository;
+    public OwnerResource(OwnerService ownerService, OwnerMapper ownerMapper) {
+        this.ownerService = ownerService;
         this.ownerMapper = ownerMapper;
     }
 
@@ -36,7 +36,7 @@ public class OwnerResource {
     public OwnerDTO getOwnerById(
             @PathParam("id") int id
     ) {
-        Optional<Owner> optionalOwner = ownerRepository.findByIdOptional(id);
+        Optional<Owner> optionalOwner = ownerService.findById(id);
         if (optionalOwner.isEmpty()) {
             return null;
         }

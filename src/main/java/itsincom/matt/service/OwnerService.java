@@ -18,8 +18,8 @@ public class OwnerService {
         this.ownerRepository = ownerRepository;
     }
 
-    public Owner getById(int id) {
-        return ownerRepository.findById(id);
+    public Optional<Owner> findById(int id) {
+        return ownerRepository.findByIdOptional(id);
     }
 
     public List<Owner> findAll() {

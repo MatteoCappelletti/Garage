@@ -27,8 +27,8 @@ public class VehicleService {
         return vehicleRepository.listAll();
     }
 
-    public Vehicle getById(int id) {
-        return vehicleRepository.findById(id);
+    public Optional<Vehicle> findById(int id) {
+        return vehicleRepository.findByIdOptional(id);
     }
 
     @Transactional
