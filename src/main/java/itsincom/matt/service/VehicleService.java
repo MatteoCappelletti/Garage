@@ -48,6 +48,11 @@ public class VehicleService {
             return Result.error("Invalid model");
         }
 
+        Optional<Vehicle> optionalVehicleByPlate = vehicleRepository.findByPlate(licensePlate);
+        if (optionalVehicleByPlate.isPresent()) {
+            return Result.error("Vehicle by this plate already exists");
+        }
+
         Optional<Owner> optionalOwner = ownerRepository.findByIdOptional(ownerId);
 
         if (optionalOwner.isEmpty()) {
@@ -84,6 +89,11 @@ public class VehicleService {
         }
         if (model == null || model.isEmpty()) {
             return Result.error("Invalid model");
+        }
+
+        Optional<Vehicle> vehicleByPlate = vehicleRepository.findByPlate(licensePlate);
+        if (vehicleByPlate.isPresent() && vehicleByPlate.get().getId() != vehicleIdToUpdate) {
+            return Result.error("Vehicle by this plate already exists");
         }
 
         Optional<Vehicle> optionalVehicle = vehicleRepository.findByIdOptional(vehicleIdToUpdate);
