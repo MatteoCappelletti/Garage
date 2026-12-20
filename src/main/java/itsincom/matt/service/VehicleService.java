@@ -113,7 +113,7 @@ public class VehicleService {
         return vehicleRepository.getByOwnerId(ownerId);
     }
 
-    public Vehicle getByPlate(String plate) {
-        return vehicleRepository.getByPlate(plate);
+    public Optional<Vehicle> findByPlate(String plate) {
+        return vehicleRepository.findByPlate(plate);
     }
 }
