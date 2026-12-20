@@ -1,18 +1,25 @@
 package itsincom.matt.service;
 
+import itsincom.matt.persistence.entity.Owner;
 import itsincom.matt.persistence.entity.Vehicle;
+import itsincom.matt.persistence.repository.OwnerRepository;
 import itsincom.matt.persistence.repository.VehicleRepository;
+import itsincom.matt.service.model.Result;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
 
-    public VehicleService(VehicleRepository vehicleRepository) {
+    private final OwnerRepository ownerRepository;
+
+    public VehicleService(VehicleRepository vehicleRepository, OwnerRepository ownerRepository) {
         this.vehicleRepository = vehicleRepository;
+        this.ownerRepository = ownerRepository;
     }
 
     public List<Vehicle> findAll() {
@@ -21,6 +28,82 @@ public class VehicleService {
 
     public Vehicle getById(int id) {
         return vehicleRepository.findById(id);
+    }
+
+    public Result create(
+            int ownerId,
+            String licensePlate,
+            String brand,
+            String model
+    ) {
+        if (licensePlate == null || licensePlate.isEmpty()) {
+            return Result.error("Invalid license plate");
+        }
+        if (brand == null || brand.isEmpty()) {
+            return Result.error("Invalid brand");
+        }
+        if (model == null || model.isEmpty()) {
+            return Result.error("Invalid model");
+        }
+
+        Optional<Owner> optionalOwner = ownerRepository.findByIdOptional(ownerId);
+
+        if (optionalOwner.isEmpty()) {
+            return Result.error("Owner not found");
+        }
+
+        Owner owner = optionalOwner.get();
+
+        Vehicle vehicle = new Vehicle();
+
+        vehicle.setOwner(owner);
+        vehicle.setLicensePlate(licensePlate);
+        vehicle.setBrand(brand);
+        vehicle.setModel(model);
+
+        vehicleRepository.persist(vehicle);
+
+        return Result.successWithId(vehicle.getId());
+    }
+
+    public Result update(
+            int vehicleIdToUpdate,
+            int ownerId,
+            String licensePlate,
+            String brand,
+            String model
+    ) {
+        if (licensePlate == null || licensePlate.isEmpty()) {
+            return Result.error("Invalid license plate");
+        }
+        if (brand == null || brand.isEmpty()) {
+            return Result.error("Invalid brand");
+        }
+        if (model == null || model.isEmpty()) {
+            return Result.error("Invalid model");
+        }
+
+        Optional<Vehicle> optionalVehicle = vehicleRepository.findByIdOptional(vehicleIdToUpdate);
+
+        if (optionalVehicle.isEmpty()) {
+            return Result.error("Vehicle not found");
+        }
+
+        Optional<Owner> optionalOwner = ownerRepository.findByIdOptional(ownerId);
+
+        if (optionalOwner.isEmpty()) {
+            return Result.error("Owner not found");
+        }
+
+        Vehicle vehicle = optionalVehicle.get();
+        Owner owner = optionalOwner.get();
+
+        vehicle.setOwner(owner);
+        vehicle.setLicensePlate(licensePlate);
+        vehicle.setBrand(brand);
+        vehicle.setModel(model);
+
+        return Result.successWithId(vehicle.getId());
     }
 
     public List<Vehicle> getByOwnerId(int ownerId) {
