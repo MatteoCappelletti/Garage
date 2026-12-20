@@ -2,15 +2,16 @@ package itsincom.matt.web;
 
 import itsincom.matt.persistence.entity.Owner;
 import itsincom.matt.service.OwnerService;
+import itsincom.matt.service.model.Result;
 import itsincom.matt.web.mapper.OwnerMapper;
+import itsincom.matt.web.mapper.ResultMapper;
+import itsincom.matt.web.model.OwnerCreateRequest;
 import itsincom.matt.web.model.OwnerDTO;
 import itsincom.matt.web.model.OwnerListDTO;
+import itsincom.matt.web.model.ResultDTO;
 import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
 import java.util.ArrayList;
@@ -23,10 +24,12 @@ public class OwnerResource {
 
     private final OwnerService ownerService;
     private final OwnerMapper ownerMapper;
+    private final ResultMapper resultMapper;
 
-    public OwnerResource(OwnerService ownerService, OwnerMapper ownerMapper) {
+    public OwnerResource(OwnerService ownerService, OwnerMapper ownerMapper, ResultMapper resultMapper) {
         this.ownerService = ownerService;
         this.ownerMapper = ownerMapper;
+        this.resultMapper = resultMapper;
     }
 
     // GET /owner
@@ -62,6 +65,21 @@ public class OwnerResource {
     }
 
     // POST /owner
+    @POST
+    @Path("")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PermitAll
+    public ResultDTO insert(
+        OwnerCreateRequest request
+    ) {
+        Result result = ownerService.create(
+                request.getTaxCode(),
+                request.getFirstName(),
+                request.getLastName()
+        );
+        return resultMapper.toDTO(result);
+    }
 
     // PUT /owner/{id}
 }
