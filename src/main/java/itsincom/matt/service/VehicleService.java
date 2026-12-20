@@ -6,6 +6,7 @@ import itsincom.matt.persistence.repository.OwnerRepository;
 import itsincom.matt.persistence.repository.VehicleRepository;
 import itsincom.matt.service.model.Result;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,7 @@ public class VehicleService {
         return vehicleRepository.findById(id);
     }
 
+    @Transactional
     public Result create(
             int ownerId,
             String licensePlate,
@@ -66,6 +68,7 @@ public class VehicleService {
         return Result.successWithId(vehicle.getId());
     }
 
+    @Transactional
     public Result update(
             int vehicleIdToUpdate,
             int ownerId,

@@ -129,7 +129,7 @@ public class ServiceService {
     }
 
     @Transactional
-    private Result progressStatus(
+    public Result progressStatus(
             int id,
             OffsetDateTime statusUpdateAt // (should be optional/not always required)
     ) {

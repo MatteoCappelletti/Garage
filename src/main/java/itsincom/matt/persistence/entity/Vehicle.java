@@ -31,7 +31,7 @@ public class Vehicle {
     @Column(name = "model", nullable = false)
     private String model;
 
-    @OneToMany(mappedBy = "service", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL)
     private List<Service> services = new ArrayList<>();
 
 }
