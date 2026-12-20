@@ -71,7 +71,7 @@ public class OwnerResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @PermitAll
     public ResultDTO insert(
-        OwnerCreateRequest request
+            OwnerCreateRequest request
     ) {
         Result result = ownerService.create(
                 request.getTaxCode(),
@@ -82,4 +82,22 @@ public class OwnerResource {
     }
 
     // PUT /owner/{id}
+    @PUT
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PermitAll
+    public ResultDTO update(
+            @PathParam("id") int id,
+            OwnerCreateRequest request
+    ) {
+        Result result = ownerService.update(
+                id,
+                request.getTaxCode(),
+                request.getFirstName(),
+                request.getLastName()
+        );
+        return resultMapper.toDTO(result);
+    }
+
 }
