@@ -42,6 +42,11 @@ public class OwnerService {
             return Result.error("Invalid last name");
         }
 
+        Optional<Owner> ownerByTaxCode = ownerRepository.findByTaxCode(taxCode);
+        if (ownerByTaxCode.isPresent()) {
+            return Result.error("Owner tax code already exists");
+        }
+
         Owner owner = new Owner();
 
         owner.setTaxCode(taxCode);
