@@ -9,6 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -193,7 +194,8 @@ public class ServiceService {
     }
 
     public List<Service> findActiveNow() {
-        return serviceRepository.findActiveNow();
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        return serviceRepository.findActiveAt(now);
     }
 
     public List<Service> findActiveAt(OffsetDateTime date) {

@@ -19,18 +19,6 @@ public class ServiceRepository implements PanacheRepositoryBase<Service, Integer
         )).list();
     }
 
-    public List<Service> findActiveNow() {
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        String query = """
-                SELECT s FROM Service s
-                WHERE s.arrivalAt <= :now
-                AND (s.deliveredAt > :now OR s.deliveredAt IS NULL)
-                """;
-        return find(query, Map.of(
-                "now", now
-        )).list();
-    }
-
     public List<Service> findActiveAt(OffsetDateTime date) {
         String query = """
                     SELECT s FROM Service s
