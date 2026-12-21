@@ -159,18 +159,29 @@ public class ServiceService {
                 serviceToUpdate.setStatus(nextStatus);
                 break;
             case "IN_PROGRESS":
+                if (serviceToUpdate.getArrivalAt().isAfter(statusUpdateAt)) {
+                    return Result.error("Starting date is before arrival date");
+                }
                 serviceToUpdate.setStatus(nextStatus);
                 serviceToUpdate.setStartedAt(statusUpdateAt);
                 break;
             case "READY":
+                if (serviceToUpdate.getStartedAt().isAfter(statusUpdateAt)) {
+                    return Result.error("Finishing date is before starting date");
+                }
                 serviceToUpdate.setStatus(nextStatus);
                 serviceToUpdate.setFinishedAt(statusUpdateAt);
                 break;
             case "DELIVERED":
+                if (serviceToUpdate.getFinishedAt().isAfter(statusUpdateAt)) {
+                    return Result.error("Delivery date is before finishing date");
+                }
                 serviceToUpdate.setStatus(nextStatus);
                 serviceToUpdate.setDeliveredAt(statusUpdateAt);
                 break;
-            case null, default:
+            case null:
+                return Result.error("Last status already assigned");
+            default:
                 break;
         }
 
