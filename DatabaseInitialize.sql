@@ -25,10 +25,10 @@ create table service (
     id serial,
     vehicle int not null,
     status text not null,
-    arrival_at timestamp default current_timestamp,
-    started_at timestamp,
-    finished_at timestamp,
-    delivered_at timestamp,
+    arrival_at timestamptz default current_timestamp,
+    started_at timestamptz,
+    finished_at timestamptz,
+    delivered_at timestamptz,
 
     constraint pk_service primary key (id),
     constraint fk_service_vehicle foreign key (vehicle) references vehicle(id)
