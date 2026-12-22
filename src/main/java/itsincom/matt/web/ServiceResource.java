@@ -1,6 +1,7 @@
 package itsincom.matt.web;
 
 import itsincom.matt.persistence.entity.Service;
+import itsincom.matt.service.ExcelExportService;
 import itsincom.matt.service.ServiceService;
 import itsincom.matt.service.model.Result;
 import itsincom.matt.web.mapper.ResultMapper;
@@ -10,7 +11,9 @@ import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,11 +24,13 @@ import java.util.Optional;
 public class ServiceResource {
 
     private final ServiceService serviceService;
+    private final ExcelExportService excelExportService;
     private final ServiceMapper serviceMapper;
     private final ResultMapper resultMapper;
 
-    public ServiceResource(ServiceService serviceService, ServiceMapper serviceMapper, ResultMapper resultMapper) {
+    public ServiceResource(ServiceService serviceService, ExcelExportService excelExportService, ServiceMapper serviceMapper, ResultMapper resultMapper) {
         this.serviceService = serviceService;
+        this.excelExportService = excelExportService;
         this.serviceMapper = serviceMapper;
         this.resultMapper = resultMapper;
     }
@@ -123,6 +128,20 @@ public class ServiceResource {
         }
 
         return new ServiceListDTO(serviceDTOList);
+    }
+
+    // GET /service/active/export
+    @GET
+    @Path("/active/export")
+    @Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    @PermitAll
+    public Response exportActiveServicesExcel() throws IOException {
+        byte[] excelBytes = excelExportService.generateActiveServicesExcel();
+
+        return Response
+                .ok(excelBytes)
+                .header("Content-Disposition", "attachment; filename=\"garage_services.xlsx\"")
+                .build();
     }
 
     // PUT /service/{id}/progress_status
