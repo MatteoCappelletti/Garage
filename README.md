@@ -1,81 +1,104 @@
-# garage
+# Garage
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+REST API made for the complete management of an auto repair garage.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+## Quick Start
 
-## Running the application in dev mode
+You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**. Local Java and PostgreSQL installations are not required.
 
-You can run your application in dev mode that enables live coding using:
+**1. Clone the repository**
 
-```shell script
-./mvnw quarkus:dev
+Open your terminal and download the project from the Git repository:
+
+```bash
+git clone https://github.com/MatteoCappelletti/Garage.git
+cd garage
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+*(If you have already cloned the repository previously, run `git pull` to fetch the latest updates.)*
 
-## Packaging and running the application
+**2. Create the `.env` file**
 
-The application can be packaged using:
+Create a `.env` file in the project root based on the `.env.example` file:
 
-```shell script
-./mvnw package
+On Linux / macOS / Git Bash:
+
+```bash
+cp .env.example .env
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+On Windows (PowerShell):
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
-
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```powershell
+Copy-Item .env.example .env
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Open the newly created `.env` file and replace the example values with your own local credentials and configurations.
 
-## Creating a native executable
+* `DB_PASSWORD` is **required** (Docker Compose will refuse to start if it is missing).
 
-You can create a native executable using:
+**3. Build and start the stack**
 
-```shell script
-./mvnw package -Dnative
+Run this command in the project root (where the `docker-compose.yml` file is located) to build the image and start the containers:
+
+```bash
+docker compose up -d --build
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+To verify that the containers are up and running:
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+```bash
+docker compose ps
 ```
 
-You can then execute your native executable with: `./target/garage-1.0-SNAPSHOT-runner`
+To monitor the application logs in real time:
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+```bash
+docker compose logs -f
+```
 
-## Related Guides
+The application is ready when the logs show `Listening on: http://0.0.0.0:8080`.
 
-- REST ([guide](https://quarkus.io/guides/rest)): Build RESTful web services and APIs using Jakarta REST (formerly
-  JAX-RS)
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus
-  REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data
-  access layer with active record and repository patterns
-- Agroal - DB connection pool ([guide](https://quarkus.io/guides/datasource)): JDBC Datasources and connection pooling
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
+**4. Stop the stack**
 
-## Provided Code
+To stop the containers while preserving the database data:
 
-### Hibernate ORM
+```bash
+docker compose down
+```
 
-Create your first JPA entity
+*(Add the `-v` flag only if you also want to remove the volumes and reset the database: `docker compose down -v`)*
 
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
+## Endpoints
 
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/owner` | Retrieve all owners |
+| `GET` | `/owner/{id}` | Retrieve an owner by ID |
+| `POST` | `/owner` | Create a new owner (`OwnerCreateRequest`) |
+| `PUT` | `/owner/{id}` | Update an existing owner (`OwnerCreateRequest`) |
+| `GET` | `/service` | Retrieve all services |
+| `GET` | `/service/{id}` | Retrieve a service by ID |
+| `POST` | `/service` | Register a new service (`ServiceCreateRequest`) |
+| `PUT` | `/service/{id}` | Update an existing service (`ServiceUpdateRequest`) |
+| `GET` | `/service/active` | Retrieve currently active services, or active services on a specific date (`?date=...`) |
+| `GET` | `/service/active/export` | Download an Excel (`.xlsx`) file of currently active services |
+| `PUT` | `/service/{id}/progress_status` | Advance a service to the next workflow status (`statusUpdateAt` form param) |
+| `GET` | `/vehicle` | Retrieve all vehicles |
+| `GET` | `/vehicle/{id}` | Retrieve a vehicle by ID |
+| `POST` | `/vehicle` | Register a new vehicle (`VehicleCreateRequest`) |
+| `PUT` | `/vehicle/{id}` | Update an existing vehicle (`VehicleCreateRequest`) |
 
-### REST
+## Tech Stack
 
-Easily start your REST Web Services
+* Java 21
+* Quarkus (`fast-jar` packaging)
+* Hibernate ORM with Panache
+* PostgreSQL 16 (`postgres:16-alpine`)
+* Docker & Docker Compose
 
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+## Repository Notes
+
+* Never commit `.env` or temporary export files such as `garage_services.xlsx`.
+* Commit `.env.example` with placeholder values so others know which environment variables to configure.
+* Keep `pom.xml` and `src/main` included in `.dockerignore` so the Docker build context contains the Maven project.
